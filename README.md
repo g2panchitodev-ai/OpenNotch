@@ -1,18 +1,30 @@
 <p align="center">
-  <img src="Resources/AppIcon-1024.png" width="128" height="128" alt="OpenNotch macOS App Icon" />
-</p>
-
-<h1 align="center">OpenNotch</h1>
-
-<p align="center">
-  <strong>A native, ultra-lightweight Dynamic Island for the MacBook notch — Spotify, Apple Silicon telemetry, and notifications in pure Swift 6.</strong>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/hero-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="public/hero-light.png" />
+    <img src="public/hero-dark.png" width="100%" alt="OpenNotch — Native macOS Dynamic Island for MacBook" />
+  </picture>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-15.0%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 15+" />
-  <img src="https://img.shields.io/badge/Swift-6.0%2B-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
-  <img src="https://img.shields.io/badge/Dependencies-0-30D158?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Xcode-Not%20Required-0A84FF?style=flat-square" alt="No Xcode Required" />
+  <a href="#quick-start-no-xcode-required">Quick Start</a>
+  &nbsp;·&nbsp;
+  <a href="#controls--gestures">Controls</a>
+  &nbsp;·&nbsp;
+  <a href="#local-notification-channel-api">Notification API</a>
+  &nbsp;·&nbsp;
+  <a href="#notchcore-public-swift-api">NotchCore</a>
+  &nbsp;·&nbsp;
+  <a href="#architecture">Architecture</a>
+  &nbsp;·&nbsp;
+  <a href="#license">License</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-15.0%2B-111111?style=flat-square&logo=apple&logoColor=white" alt="macOS 15+" />
+  <img src="https://img.shields.io/badge/Swift-6.0%2B-D74E09?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
+  <img src="https://img.shields.io/badge/Dependencies-0-18181B?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/Xcode-Not%20Required-18181B?style=flat-square" alt="No Xcode Required" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-D74E09?style=flat-square" alt="PolyForm Noncommercial 1.0.0" /></a>
 </p>
 
@@ -233,6 +245,10 @@ flowchart LR
 OpenNotch/
 ├── Package.swift
 ├── LICENSE
+├── public/
+│   ├── logo-on.png               # Brand emblem master
+│   ├── hero-dark.png             # Adaptive dark README hero banner
+│   └── hero-light.png            # Adaptive light README hero banner
 ├── Resources/
 │   ├── AppIcon-source.jpg        # Master icon artwork
 │   ├── AppIcon-1024.png          # Rendered macOS squircle preview
@@ -247,6 +263,7 @@ OpenNotch/
     ├── run.sh                    # Rebuild and relaunch dist/Notch.app
     ├── test.sh                   # Command Line Tools Swift Testing runner
     ├── generate-icon.swift       # Reproducible Apple HIG squircle icon builder
+    ├── generate-readme-hero.swift # Adaptive dark/light README banner generator
     └── notch-notify.sh           # Local IPC notification CLI
 ```
 
