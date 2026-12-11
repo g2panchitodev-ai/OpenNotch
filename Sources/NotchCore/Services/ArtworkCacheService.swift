@@ -35,6 +35,49 @@ private final class ArtworkCacheBox: NSObject {
     }
 }
 
+/// Security validator enforcing HTTPS-only, Spotify CDN host allowlisting,
+/// and rejection of credentials or non-standard ports to prevent SSRF / local file reads (SEC-01).
+public enum ArtworkURLValidator {
+    public static let allowedRootDomains: [String] = [
+        "scdn.co",
+        "spotifycdn.com",
+    ]
+    public static let maxPayloadBytes: Int = 5 * 1024 * 1024 // 5 MB hard cap
+
+    public static func validatedURL(from urlString: String?) -> URL? {
+        guard let urlString, !urlString.isEmpty, let url = URL(string: urlString) else {
+            return nil
+        }
+
+        // Security best practice (SEC-01): require HTTPS to prevent cleartext MITM and local file:// reads.
+        guard url.scheme?.lowercased() == "https" else {
+            return nil
+        }
+
+        // Reject embedded credentials and non-HTTPS ports to avoid URL-parser spoofing / port probing.
+        guard url.user == nil, url.password == nil else {
+            return nil
+        }
+        if let port = url.port, port != 443 {
+            return nil
+        }
+
+        guard let host = url.host?.lowercased(), !host.isEmpty else {
+            return nil
+        }
+
+        // Boundary-safe domain suffix matching prevents spoofed domains like "evilscdn.co".
+        let isAllowedHost = allowedRootDomains.contains { domain in
+            host == domain || host.hasSuffix("." + domain)
+        }
+        guard isAllowedHost else {
+            return nil
+        }
+
+        return url
+    }
+}
+
 /// Ultra-low-RAM artwork loader using ImageIO thumbnail downsampling (max 128x128px)
 /// and a strictly bounded NSCache (8 items / 2 MB hard cap).
 public actor ArtworkCacheService {
@@ -57,7 +100,9 @@ public actor ArtworkCacheService {
     }
 
     public func artwork(for urlString: String?) async -> CachedArtwork? {
-        guard let urlString, !urlString.isEmpty, let url = URL(string: urlString) else {
+        guard let url = ArtworkURLValidator.validatedURL(from: urlString),
+              let urlString
+        else {
             return nil
         }
 
@@ -73,9 +118,26 @@ public actor ArtworkCacheService {
         let task = Task<CachedArtwork?, Never>(priority: .utility) { [session] in
             do {
                 let (data, response) = try await session.data(from: url)
-                if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+                guard let http = response as? HTTPURLResponse,
+                      (200...299).contains(http.statusCode)
+                else {
                     return nil
                 }
+
+                // Security best practice (SEC-01): enforce response content-type and max payload size
+                // before decoding bytes in ImageIO to prevent oversized memory spikes or non-image parsing.
+                if let contentType = http.value(forHTTPHeaderField: "Content-Type")?.lowercased(),
+                   !contentType.hasPrefix("image/")
+                {
+                    return nil
+                }
+                if http.expectedContentLength > Int64(ArtworkURLValidator.maxPayloadBytes) {
+                    return nil
+                }
+                guard !data.isEmpty, data.count <= ArtworkURLValidator.maxPayloadBytes else {
+                    return nil
+                }
+
                 guard let thumbnail = Self.downsampleThumbnail(data: data, maxPixelSize: 128) else {
                     return nil
                 }
