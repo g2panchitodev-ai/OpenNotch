@@ -3,6 +3,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases/download/v0.1.0/OpenNotch-0.1.0-arm64.dmg">
+    <img src="public/download-button.svg" width="264" height="46" alt="Download OpenNotch for macOS (.dmg)" />
+  </a>
+  <br />
+  <sub>macOS 15+ · Apple Silicon · v0.1.0 · <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases/download/v0.1.0/OpenNotch-0.1.0-arm64.dmg.sha256">SHA-256</a> · <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases">All Releases</a></sub>
+</p>
+
+<p align="center">
   <a href="#preview">Preview</a>
   &nbsp;·&nbsp;
   <a href="#install">Install</a>
@@ -68,7 +76,7 @@
 
 Requires **macOS 15.0 (Sequoia)** or later on Apple Silicon.
 
-1. Download the latest `.dmg` from **[GitHub Releases](https://github.com/g2panchitodev-ai/OpenNotch/releases/latest)**.
+1. Download **[OpenNotch-0.1.0-arm64.dmg](https://github.com/g2panchitodev-ai/OpenNotch/releases/download/v0.1.0/OpenNotch-0.1.0-arm64.dmg)** directly *(or browse [all releases](https://github.com/g2panchitodev-ai/OpenNotch/releases))*.
 2. Open the `.dmg` and drag **OpenNotch** into **Applications**.
 3. Launch **OpenNotch** from Applications or Spotlight. *(Optional: enable **Launch at Login** from the Menu Bar icon).*
 
