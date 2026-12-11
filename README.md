@@ -4,10 +4,10 @@
 
 <p align="center">
   <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases/download/v0.1.0/OpenNotch-0.1.0-arm64.dmg">
-    <img src="public/download-button.svg" width="300" height="54" alt="Download OpenNotch for macOS (.dmg)" />
+    <img src="public/download-button.svg" width="276" height="52" alt="Download OpenNotch for macOS (.dmg)" />
   </a>
   <br />
-  <sub>v0.1.0 · <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases/download/v0.1.0/OpenNotch-0.1.0-arm64.dmg.sha256">SHA-256</a> · <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases">All Releases</a></sub>
+  <sub>macOS 15+ · Apple Silicon · v0.1.0 · <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases/download/v0.1.0/OpenNotch-0.1.0-arm64.dmg.sha256">SHA-256</a> · <a href="https://github.com/g2panchitodev-ai/OpenNotch/releases">All Releases</a></sub>
 </p>
 
 <p align="center">
