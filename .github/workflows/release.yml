@@ -23,6 +23,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Inspect macOS toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcode-select -p
+          swift --version
+
       - name: Resolve release version
         id: meta
         run: |

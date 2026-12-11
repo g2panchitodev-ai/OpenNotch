@@ -42,26 +42,38 @@ fi
 
 rm -f "$RW_DMG" "$DMG_PATH" "$SHA_PATH"
 
-echo "[OpenNotch] Creando imagen temporal de lectura/escritura..."
-hdiutil create \
-    -volname "$APP_NAME" \
-    -srcfolder "$STAGE_DIR" \
-    -fs HFS+ \
-    -format UDRW \
-    -ov \
-    "$RW_DMG" >/dev/null
+if [[ -n "${CI:-}" ]]; then
+    # Headless CI path: single atomic compressed DMG creation (avoids mount/Spotlight race conditions)
+    echo "[OpenNotch] Empaquetando DMG comprimido directo (modo CI)..."
+    hdiutil create \
+        -volname "$APP_NAME" \
+        -srcfolder "$STAGE_DIR" \
+        -fs HFS+ \
+        -format UDZO \
+        -imagekey zlib-level=9 \
+        -ov \
+        "$DMG_PATH" >/dev/null
+else
+    # Interactive macOS path: custom volume icon + classic drag-to-Applications Finder layout
+    echo "[OpenNotch] Creando imagen temporal de lectura/escritura..."
+    hdiutil create \
+        -volname "$APP_NAME" \
+        -srcfolder "$STAGE_DIR" \
+        -fs HFS+ \
+        -format UDRW \
+        -ov \
+        "$RW_DMG" >/dev/null
 
-ATTACH_OUT="$(hdiutil attach -readwrite -noverify -noautoopen "$RW_DMG")"
-MOUNT_DIR="$(echo "$ATTACH_OUT" | awk -F'\t' '/\/Volumes\// {print $NF; exit}')"
+    ATTACH_OUT="$(hdiutil attach -readwrite -noverify -noautoopen "$RW_DMG")"
+    MOUNT_DIR="$(echo "$ATTACH_OUT" | awk -F'\t' '/\/Volumes\// {print $NF; exit}')"
 
-if [[ -n "$MOUNT_DIR" && -d "$MOUNT_DIR" ]]; then
-    if command -v SetFile >/dev/null 2>&1 && [[ -f "$MOUNT_DIR/.VolumeIcon.icns" ]]; then
-        SetFile -a C "$MOUNT_DIR" || true
-    fi
+    if [[ -n "$MOUNT_DIR" && -d "$MOUNT_DIR" ]]; then
+        if command -v SetFile >/dev/null 2>&1 && [[ -f "$MOUNT_DIR/.VolumeIcon.icns" ]]; then
+            SetFile -a C "$MOUNT_DIR" || true
+        fi
 
-    # Configure clean classic macOS drag-to-Applications Finder layout when GUI Finder is available
-    if [[ -z "${CI:-}" ]] && pgrep -x Finder >/dev/null 2>&1; then
-        osascript <<EOF >/dev/null 2>&1 || true
+        if pgrep -x Finder >/dev/null 2>&1; then
+            osascript <<EOF >/dev/null 2>&1 || true
 tell application "Finder"
     tell disk "${APP_NAME}"
         open
@@ -82,19 +94,29 @@ tell application "Finder"
     end tell
 end tell
 EOF
+        fi
+
+        sync
+        for attempt in 1 2 3; do
+            if hdiutil detach "$MOUNT_DIR" >/dev/null 2>&1; then
+                MOUNT_DIR=""
+                break
+            fi
+            sleep 1
+        done
+        if [[ -n "$MOUNT_DIR" ]]; then
+            hdiutil detach "$MOUNT_DIR" -force >/dev/null 2>&1 || true
+            MOUNT_DIR=""
+        fi
     fi
 
-    sync
-    hdiutil detach "$MOUNT_DIR" >/dev/null
-    MOUNT_DIR=""
+    echo "[OpenNotch] Comprimiendo DMG final ($DMG_NAME)..."
+    hdiutil convert "$RW_DMG" \
+        -format UDZO \
+        -imagekey zlib-level=9 \
+        -ov \
+        -o "$DMG_PATH" >/dev/null
 fi
-
-echo "[OpenNotch] Comprimiendo DMG final ($DMG_NAME)..."
-hdiutil convert "$RW_DMG" \
-    -format UDZO \
-    -imagekey zlib-level=9 \
-    -ov \
-    -o "$DMG_PATH" >/dev/null
 
 echo "[OpenNotch] Verificando integridad del DMG..."
 hdiutil verify "$DMG_PATH" >/dev/null
