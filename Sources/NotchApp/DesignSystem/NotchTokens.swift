@@ -17,6 +17,7 @@ enum NotchTokens {
         geometry: NotchGeometry,
         hasActiveMedia: Bool,
         unreadCount: Int,
+        hasNotifications: Bool,
         idleBehavior: IdleBehavior
     ) -> CGSize {
         let hwWidth = geometry.notchWidth       // Exact 179.0 pt on MacBook Air M4
@@ -54,7 +55,7 @@ enum NotchTokens {
             case .system:
                 return CGSize(width: expandedWidth, height: 172)
             case .notifications:
-                return CGSize(width: expandedWidth, height: 184)
+                return CGSize(width: expandedWidth, height: hasNotifications ? 182 : 132)
             }
         }
     }
@@ -65,6 +66,7 @@ enum NotchTokens {
         geometry: NotchGeometry,
         hasActiveMedia: Bool,
         unreadCount: Int,
+        hasNotifications: Bool,
         idleBehavior: IdleBehavior
     ) -> CGSize {
         let body = bodySize(
@@ -72,6 +74,7 @@ enum NotchTokens {
             geometry: geometry,
             hasActiveMedia: hasActiveMedia,
             unreadCount: unreadCount,
+            hasNotifications: hasNotifications,
             idleBehavior: idleBehavior
         )
         let ear = topEarRadius(for: mode)

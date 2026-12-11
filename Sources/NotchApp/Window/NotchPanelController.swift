@@ -83,6 +83,7 @@ public final class NotchPanelController {
             geometry: geometry,
             hasActiveMedia: store.trackState.hasActiveTrack,
             unreadCount: store.unreadCount,
+            hasNotifications: !store.notifications.isEmpty,
             idleBehavior: store.idleBehavior
         )
         return geometry.interactiveRect(for: store.mode, visualSize: size)

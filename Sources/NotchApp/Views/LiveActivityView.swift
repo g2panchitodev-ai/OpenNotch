@@ -67,32 +67,26 @@ struct LiveActivityView: View {
 
     private func notificationBanner(_ note: NotchNotification) -> some View {
         HStack(spacing: 11) {
-            ZStack {
-                Circle()
-                    .fill(NotchTokens.systemBlue.opacity(0.22))
-                Image(systemName: "bell.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(NotchTokens.systemBlue)
-            }
-            .frame(width: 32, height: 32)
-            .accessibilityHidden(true)
+            NotificationAppEmblem(appName: note.appName, isUnread: false, size: 30)
 
             VStack(alignment: .leading, spacing: 1.5) {
-                HStack(spacing: 6) {
-                    Text(note.appName)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(NotchTokens.systemBlue)
+                HStack(spacing: 5) {
+                    Text(note.title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(NotchTokens.textPrimary)
                         .lineLimit(1)
 
-                    Text(note.title)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .foregroundStyle(NotchTokens.textPrimary)
+                    Spacer(minLength: 4)
+
+                    Text(note.appName)
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundStyle(NotchTokens.textTertiary)
                         .lineLimit(1)
                 }
 
                 if !note.body.isEmpty {
                     Text(note.body)
-                        .font(.system(size: 11, weight: .regular))
+                        .font(.system(size: 10.5, weight: .regular))
                         .foregroundStyle(NotchTokens.textSecondary)
                         .lineLimit(1)
                 }
