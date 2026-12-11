@@ -15,6 +15,8 @@
   &nbsp;·&nbsp;
   <a href="#architecture">Architecture</a>
   &nbsp;·&nbsp;
+  <a href="#security--privacy">Security</a>
+  &nbsp;·&nbsp;
   <a href="#license">License</a>
 </p>
 
@@ -239,9 +241,23 @@ OpenNotch/
 
 ---
 
-## Permissions & Troubleshooting
+## Security & Privacy
 
-OpenNotch runs locally without App Sandbox and degrades gracefully if optional permissions are declined:
+### What Installing OpenNotch Involves
+1. **Unsigned User-Space App (No Root Access):** OpenNotch runs strictly inside your standard user session — it never asks for `sudo`, installs no privileged system daemons, and opens no network ports. Because releases are distributed outside the Mac App Store without a paid Apple notarization certificate, macOS Gatekeeper requests a one-time manual approval on first launch; every DMG includes a `SHA-256` checksum for verification.
+2. **Two Optional macOS Permissions (TCC):** *Automation → Spotify* is used solely for playback metadata/controls, and *Accessibility* is optional to mirror Notification Center banners (`com.apple.notificationcenterui` only — it never inspects other app windows or injects keyboard/mouse input). Declining either keeps the remaining modules fully functional.
+3. **Local-First & Zero Persistence:** All source code is auditable with **0 third-party dependencies**. No data is written to disk (`UserDefaults`, SQLite, Keychain, and filesystem storage are unused); track state, telemetry history (60 samples), and recent alerts (max 15) live strictly in temporary RAM and clear on quit.
+
+### Security FAQ
+
+| Question | Answer |
+| :--- | :--- |
+| **Does OpenNotch connect to any server?** | **No backend or proprietary server.** The sole outbound network call in the entire codebase is fetching Spotify album artwork over strict `HTTPS` from allowlisted Spotify CDNs (`scdn.co`, `spotifycdn.com`) using an ephemeral `URLSession` (no cookies, no disk cache, `5 MB` cap). When Spotify is idle, **0 network requests** occur. |
+| **Does it send telemetry, analytics, or crash reports?** | **No.** Zero external metrics, zero tracking, zero analytics. Hardware telemetry stays strictly in memory. |
+| **Does it collect or store personal data?** | **No.** Nothing is persisted to disk or transmitted externally. |
+| **Which local macOS services does it access?** | Only local OS APIs within your user session: **Spotify** (`DistributedNotificationCenter` + out-of-process `osascript` with `1.5 s` timeout), **Darwin/Mach & IOKit** (CPU, RAM, byte counters on `en*`, battery, thermal), **NotificationCenter** (`AXUIElement`, optional), **Local IPC** (`dev.opennotch.notify`), **AppKit/Carbon** (hover & `⌥⌘N` hotkey; no global keylogging), and **ServiceManagement** (`SMAppService.mainApp`, optional Launch at Login). |
+
+### Permissions & Troubleshooting
 
 | Permission | Purpose | Fallback When Denied |
 | :--- | :--- | :--- |
