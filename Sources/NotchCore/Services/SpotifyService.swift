@@ -96,9 +96,15 @@ public final class SpotifyService: MediaProviding, @unchecked Sendable {
         _ = await runAppleScript("tell application \"Spotify\" to previous track")
     }
 
+    /// Security best practice (SEC-03): reject NaN/Infinity before formatting numeric AppleScript arguments.
+    public static func sanitizedSeekSeconds(_ seconds: TimeInterval) -> TimeInterval? {
+        guard seconds.isFinite else { return nil }
+        return max(0, min(seconds, 86_400))
+    }
+
     public func seek(to seconds: TimeInterval) async {
+        guard let safeSeconds = Self.sanitizedSeekSeconds(seconds) else { return }
         guard isSpotifyRunning() else { return }
-        let safeSeconds = max(0, min(seconds, 86_400))
         let formatted = String(format: "%.2f", safeSeconds)
         _ = await runAppleScript("tell application \"Spotify\" to set player position to \(formatted)")
 
