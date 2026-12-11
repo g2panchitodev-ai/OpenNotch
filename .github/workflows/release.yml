@@ -1,0 +1,75 @@
+name: Release macOS DMG
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (without leading v, e.g. 0.1.0)"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build, Test & Package OpenNotch DMG (Apple Silicon)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#v}"
+          else
+            VERSION="${{ github.event.inputs.version }}"
+            TAG="v${VERSION}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Run Swift Testing suite
+        run: ./scripts/test.sh
+
+      - name: Build release bundle and package DMG
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          CI: "true"
+        run: ./scripts/package-dmg.sh "$VERSION"
+
+      - name: Verify DMG checksum
+        working-directory: dist
+        run: shasum -a 256 -c "OpenNotch-${{ steps.meta.outputs.version }}-arm64.dmg.sha256"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "OpenNotch ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          body: |
+            ## OpenNotch ${{ steps.meta.outputs.tag }}
+
+            Native, ultra-lightweight Dynamic Island for MacBook (`macOS 15+`, Apple Silicon).
+
+            ### Install (No Terminal Required)
+            1. Download **`OpenNotch-${{ steps.meta.outputs.version }}-arm64.dmg`** below.
+            2. Double-click the `.dmg` and drag **OpenNotch** into **Applications**.
+            3. **First launch (unsigned indie build):** macOS Gatekeeper may show an unverified developer prompt. Open **System Settings → Privacy & Security → Open Anyway**, then click **Open** (only needed once).
+            4. Optional: click the OpenNotch icon in your Menu Bar to enable **Launch at Login** and optional **Accessibility** (for macOS Notification Center capture).
+
+            ### Integrity Verification
+            ```bash
+            shasum -a 256 -c OpenNotch-${{ steps.meta.outputs.version }}-arm64.dmg.sha256
+            ```
+          files: |
+            dist/OpenNotch-${{ steps.meta.outputs.version }}-arm64.dmg
+            dist/OpenNotch-${{ steps.meta.outputs.version }}-arm64.dmg.sha256

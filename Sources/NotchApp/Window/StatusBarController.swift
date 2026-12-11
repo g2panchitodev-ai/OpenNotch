@@ -1,5 +1,6 @@
 import AppKit
 import NotchCore
+import ServiceManagement
 
 @MainActor
 public final class StatusBarController: NSObject, NSMenuDelegate {
@@ -11,9 +12,10 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
     private let testNotificationItem = NSMenuItem(title: "Enviar notificación de prueba", action: #selector(sendTestNotification), keyEquivalent: "")
     private let alcoveExactItem = NSMenuItem(title: "Reposo: Exacto al Mac (Alcove)", action: #selector(selectAlcoveExact), keyEquivalent: "")
     private let alwaysMetricsItem = NSMenuItem(title: "Reposo: Mostrar CPU en alas", action: #selector(selectAlwaysMetrics), keyEquivalent: "")
+    private let launchAtLoginItem = NSMenuItem(title: "Abrir al iniciar sesión", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private let spotifyPermissionItem = NSMenuItem(title: "Spotify: Verificando…", action: #selector(refreshSpotify), keyEquivalent: "")
     private let accessibilityPermissionItem = NSMenuItem(title: "Accesibilidad: Verificando…", action: #selector(requestAccessibility), keyEquivalent: "")
-    private let quitItem = NSMenuItem(title: "Salir de Notch", action: #selector(quitApp), keyEquivalent: "q")
+    private let quitItem = NSMenuItem(title: "Salir de OpenNotch", action: #selector(quitApp), keyEquivalent: "q")
 
     public init(store: NotchStore) {
         self.store = store
@@ -23,11 +25,11 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
         if let button = statusItem.button {
             let symbol = NSImage(
                 systemSymbolName: "rectangle.topthird.inset.filled",
-                accessibilityDescription: "Notch"
+                accessibilityDescription: "OpenNotch"
             )
             symbol?.isTemplate = true
             button.image = symbol
-            button.toolTip = "Notch Multimodal (⌥⌘N)"
+            button.toolTip = "OpenNotch (⌥⌘N)"
         }
 
         toggleItem.keyEquivalentModifierMask = [.option, .command]
@@ -37,6 +39,7 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
             testNotificationItem,
             alcoveExactItem,
             alwaysMetricsItem,
+            launchAtLoginItem,
             spotifyPermissionItem,
             accessibilityPermissionItem,
             quitItem,
@@ -51,6 +54,8 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(alcoveExactItem)
         menu.addItem(alwaysMetricsItem)
         menu.addItem(.separator())
+        menu.addItem(launchAtLoginItem)
+        menu.addItem(.separator())
         menu.addItem(spotifyPermissionItem)
         menu.addItem(accessibilityPermissionItem)
         menu.addItem(.separator())
@@ -63,6 +68,7 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
         store.refreshAccessibilityPermission()
         alcoveExactItem.state = (store.idleBehavior == .alcoveExact) ? .on : .off
         alwaysMetricsItem.state = (store.idleBehavior == .alwaysShowMetrics) ? .on : .off
+        launchAtLoginItem.state = (SMAppService.mainApp.status == .enabled) ? .on : .off
 
         switch store.spotifyPermission {
         case .granted:
@@ -95,6 +101,19 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
 
     @objc private func selectAlwaysMetrics() {
         store.setIdleBehavior(.alwaysShowMetrics)
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else {
+                try service.register()
+            }
+        } catch {
+            // Gracefully ignore when launched from a transient path outside /Applications
+        }
     }
 
     @objc private func refreshSpotify() {

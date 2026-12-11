@@ -14,7 +14,8 @@ else
     exit 1
 fi
 
-APP_NAME="Notch"
+APP_NAME="OpenNotch"
+APP_VERSION="${VERSION:-0.1.0}"
 EXECUTABLE_NAME="NotchApp"
 BUNDLE_ID="${NOTCH_BUNDLE_ID:-dev.fcojrdzs.notch}"
 SIGN_IDENTITY="${NOTCH_SIGN_IDENTITY:--}"
@@ -23,7 +24,7 @@ CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
-echo "[Notch] Compilando Swift 6 ($CONFIG) sin Xcode..."
+echo "[OpenNotch] Compilando Swift 6 ($CONFIG, v$APP_VERSION) sin Xcode..."
 if [[ "$CONFIG" == "release" ]]; then
     swift build -c release --product "$EXECUTABLE_NAME"
 else
@@ -81,9 +82,11 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
+    <string>${APP_VERSION}</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>
     <string>15.0</string>
     <key>LSUIElement</key>
@@ -91,7 +94,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Notch necesita permiso de Automatización para leer la canción actual y controlar la reproducción en Spotify.</string>
+    <string>OpenNotch necesita permiso de Automatización para leer la canción actual y controlar la reproducción en Spotify.</string>
     <key>NSSupportsAutomaticTermination</key>
     <false/>
     <key>NSSupportsSuddenTermination</key>
