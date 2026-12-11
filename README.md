@@ -3,6 +3,8 @@
 </p>
 
 <p align="center">
+  <a href="#preview">Preview</a>
+  &nbsp;·&nbsp;
   <a href="#install">Install</a>
   &nbsp;·&nbsp;
   <a href="#build-from-source">Build</a>
@@ -35,6 +37,28 @@
 - **Apple Silicon Telemetry:** Native CPU deltas (`host_processor_info`), Activity Monitor–aligned Memory (`host_statistics64`), Network TX/RX (`getifaddrs`), Battery (`IOKit.ps`), Thermal state, and a 60-second Metal-backed sparkline.
 - **Unified Notifications:** Captures macOS Notification Center banners via `AXUIElement` (optional Accessibility permission) plus a zero-permission local IPC channel (`dev.opennotch.notify`).
 - **Low Resource Footprint:** `~1.3 MB` release bundle, `~18–19 MB` physical memory footprint, `0.0%` steady-state idle CPU.
+
+---
+
+## Preview
+
+<p align="center">
+  <a href="public/img1.png">
+    <img src="public/preview-ambient.png" width="88%" alt="OpenNotch ambient mode merged with the MacBook notch" />
+  </a>
+  <br />
+  <sub><strong>Ambient</strong> — sits flush at the exact MacBook notch height with album artwork and live GPU waveform.</sub>
+</p>
+
+<br />
+
+<p align="center">
+  <a href="public/img2.png">
+    <img src="public/preview-expanded.png" width="88%" alt="OpenNotch expanded Dynamic Island with Spotify, battery, and telemetry" />
+  </a>
+  <br />
+  <sub><strong>Expanded</strong> — hover or press <code>⌥⌘N</code> for centered Spotify controls, micro-battery, Apple Silicon telemetry, and alerts.</sub>
+</p>
 
 ---
 
