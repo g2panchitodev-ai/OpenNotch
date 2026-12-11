@@ -6,18 +6,17 @@ import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Generates crisp 2x Retina Dark & Light GitHub README hero banners
+// Generates a crisp 2x Retina Light GitHub README hero banner
 // combining OpenNotch's brand emblem (public/logo-on.png) with Apple industrial minimalism.
 
 let args = CommandLine.arguments
-guard args.count >= 4 else {
-    fputs("Uso: generate-readme-hero.swift <logo-png> <out-dark-png> <out-light-png>\n", stderr)
+guard args.count >= 3 else {
+    fputs("Uso: generate-readme-hero.swift <logo-png> <out-light-png>\n", stderr)
     exit(1)
 }
 
 let logoURL = URL(fileURLWithPath: args[1])
-let outDarkURL = URL(fileURLWithPath: args[2])
-let outLightURL = URL(fileURLWithPath: args[3])
+let outLightURL = URL(fileURLWithPath: args[2])
 
 guard let imgSrc = CGImageSourceCreateWithURL(logoURL as CFURL, nil),
       let logoImage = CGImageSourceCreateImageAtIndex(imgSrc, 0, nil)
@@ -347,13 +346,10 @@ func savePNG(_ image: CGImage, to url: URL) throws {
     }
 }
 
-guard let darkImg = renderBanner(theme: .dark, logo: logoImage),
-      let lightImg = renderBanner(theme: .light, logo: logoImage)
-else {
-    fputs("Error al renderizar banners\n", stderr)
+guard let lightImg = renderBanner(theme: .light, logo: logoImage) else {
+    fputs("Error al renderizar banner\n", stderr)
     exit(1)
 }
 
-try savePNG(darkImg, to: outDarkURL)
 try savePNG(lightImg, to: outLightURL)
-print("[OpenNotch] Banners generados: \(outDarkURL.lastPathComponent), \(outLightURL.lastPathComponent)")
+print("[OpenNotch] Banner light generado: \(outLightURL.lastPathComponent)")

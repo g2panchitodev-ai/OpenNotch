@@ -1,13 +1,11 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/hero-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="public/hero-light.png" />
-    <img src="public/hero-dark.png" width="100%" alt="OpenNotch — Native macOS Dynamic Island for MacBook" />
-  </picture>
+  <img src="public/hero-light.png" width="100%" alt="OpenNotch — Native macOS Dynamic Island for MacBook" />
 </p>
 
 <p align="center">
-  <a href="#quick-start-no-xcode-required">Quick Start</a>
+  <a href="#download--install">Download</a>
+  &nbsp;·&nbsp;
+  <a href="#build-from-source-no-xcode-required">Build from Source</a>
   &nbsp;·&nbsp;
   <a href="#controls--gestures">Controls</a>
   &nbsp;·&nbsp;
@@ -44,14 +42,33 @@
 
 | Metric | Measured (Release Build) |
 | :--- | :--- |
-| **App Bundle Size (`dist/Notch.app`)** | `~1.3 MB` (`~764 KB` stripped `arm64` binary + 10-density `.icns`) |
+| **App Bundle Size (`dist/OpenNotch.app`)** | `~1.3 MB` (`~764 KB` stripped `arm64` binary + 10-density `.icns`) |
 | **Physical Memory Footprint (`footprint`)** | `~18–19 MB` |
 | **Steady-State Idle CPU** | `0.0%` (adaptive telemetry paused when dormant, CoreAnimation GPU equalizer) |
 | **External Dependencies** | `0` |
 
 ---
 
-## Quick Start (No Xcode Required)
+## Download & Install
+
+> **For everyone (no Terminal or Xcode required)** — requires **macOS 15.0 (Sequoia)** or later on Apple Silicon.
+
+1. Download **`OpenNotch-0.1.0-arm64.dmg`** from **[GitHub Releases](https://github.com/g2panchitodev-ai/OpenNotch/releases/latest)**.
+2. Double-click the `.dmg` and drag **OpenNotch** into your **Applications** folder.
+3. Open **OpenNotch** from Applications *(or Spotlight)*.
+4. *(Optional)* Click the monochrome notch icon in your Menu Bar to enable **Abrir al iniciar sesión** (*Launch at Login*).
+
+### First Launch Note (Unsigned Indie Build)
+Because OpenNotch is currently distributed outside the Mac App Store without a paid Apple Developer notarization certificate, macOS Gatekeeper shows a one-time warning on first launch:
+- Open **System Settings → Privacy & Security**, scroll down to *"OpenNotch was blocked"*, click **Open Anyway**, and confirm **Open**.
+- *(Optional integrity check before opening)*:
+  ```bash
+  shasum -a 256 -c OpenNotch-0.1.0-arm64.dmg.sha256
+  ```
+
+---
+
+## Build from Source (No Xcode Required)
 
 ### Prerequisites
 - **macOS 15.0 (Sequoia)** or later (Apple Silicon recommended; falls back cleanly on external displays without a physical notch).
@@ -61,13 +78,16 @@
   ```
 - **Spotify.app** *(optional — required only for the Now Playing module)*.
 
-### Build & Run
+### Build, Run & Package DMG
 ```bash
 git clone git@github.com:g2panchitodev-ai/OpenNotch.git
 cd OpenNotch
 
-# Compile optimized release bundle (dist/Notch.app) and launch
+# Compile optimized release bundle (dist/OpenNotch.app) and launch
 ./scripts/run.sh
+
+# Package a compressed release DMG + SHA-256 checksum (dist/OpenNotch-0.1.0-arm64.dmg)
+./scripts/package-dmg.sh 0.1.0
 ```
 
 ### Other Build & Test Commands
@@ -75,14 +95,21 @@ cd OpenNotch
 # Fast debug iteration build
 ./scripts/run.sh --debug
 
-# Build and ad-hoc sign dist/Notch.app without launching
-./scripts/bundle.sh --release
+# Build and sign dist/OpenNotch.app without launching (supports VERSION & NOTCH_SIGN_IDENTITY)
+VERSION=0.1.0 ./scripts/bundle.sh --release
 
 # Run all 17 unit & integration tests with Swift Testing (no Xcode needed)
 ./scripts/test.sh
 
 # Regenerate Resources/AppIcon.icns from Resources/AppIcon-source.jpg
 ./scripts/generate-icon.swift Resources/AppIcon-source.jpg Resources/AppIcon.icns Resources/AppIcon-1024.png
+```
+
+### Automated GitHub Releases
+Pushing a semantic version tag (`v*`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) on a `macos-15` runner, which executes `./scripts/test.sh`, builds `OpenNotch-<version>-arm64.dmg` + `.sha256`, verifies the checksum, and publishes the GitHub Release automatically:
+```bash
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
 ---
@@ -243,12 +270,14 @@ flowchart LR
 ### Project Layout
 ```text
 OpenNotch/
+├── .github/workflows/
+│   └── release.yml               # Automated macOS 15 test + DMG + GitHub Release CI
 ├── Package.swift
+├── CHANGELOG.md
 ├── LICENSE
 ├── public/
 │   ├── logo-on.png               # Brand emblem master
-│   ├── hero-dark.png             # Adaptive dark README hero banner
-│   └── hero-light.png            # Adaptive light README hero banner
+│   └── hero-light.png            # Minimalist light README hero banner
 ├── Resources/
 │   ├── AppIcon-source.jpg        # Master icon artwork
 │   ├── AppIcon-1024.png          # Rendered macOS squircle preview
@@ -260,10 +289,11 @@ OpenNotch/
 │   └── NotchCoreTests/           # 17 Swift Testing unit & seam integration tests
 └── scripts/
     ├── bundle.sh                 # SwiftPM build + Info.plist + icon + codesign
-    ├── run.sh                    # Rebuild and relaunch dist/Notch.app
+    ├── package-dmg.sh            # Native macOS UDZO DMG + SHA-256 packager
+    ├── run.sh                    # Rebuild and relaunch dist/OpenNotch.app
     ├── test.sh                   # Command Line Tools Swift Testing runner
     ├── generate-icon.swift       # Reproducible Apple HIG squircle icon builder
-    ├── generate-readme-hero.swift # Adaptive dark/light README banner generator
+    ├── generate-readme-hero.swift # Minimalist README banner generator
     └── notch-notify.sh           # Local IPC notification CLI
 ```
 
