@@ -17,7 +17,7 @@ fi
 APP_NAME="OpenNotch"
 APP_VERSION="${VERSION:-0.1.0}"
 EXECUTABLE_NAME="NotchApp"
-BUNDLE_ID="${NOTCH_BUNDLE_ID:-dev.fcojrdzs.notch}"
+BUNDLE_ID="${NOTCH_BUNDLE_ID:-dev.opennotch.app}"
 SIGN_IDENTITY="${NOTCH_SIGN_IDENTITY:--}"
 APP_DIR="$ROOT_DIR/dist/${APP_NAME}.app"
 CONTENTS_DIR="$APP_DIR/Contents"

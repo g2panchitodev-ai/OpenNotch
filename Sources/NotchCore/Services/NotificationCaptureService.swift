@@ -3,14 +3,14 @@ import ApplicationServices
 import Foundation
 
 /// Dual-source notification capture service:
-/// 1. Local DistributedNotification channel (`dev.fcojrdzs.notch.notify`) — always active, zero permissions.
+/// 1. Local DistributedNotification channel (`dev.opennotch.notify`) — always active, zero permissions.
 /// 2. macOS NotificationCenter banner observer via Accessibility (`AXUIElement`) — activates cleanly when trusted.
 public final class NotificationCaptureService: NotificationCapturing, @unchecked Sendable {
-    public static let localChannelName = Notification.Name("dev.fcojrdzs.notch.notify")
+    public static let localChannelName = Notification.Name("dev.opennotch.notify")
     private static let notificationCenterBundleID = "com.apple.notificationcenterui"
 
     private let lock = NSLock()
-    private let axQueue = DispatchQueue(label: "dev.fcojrdzs.notch.notifications.ax", qos: .utility)
+    private let axQueue = DispatchQueue(label: "dev.opennotch.notifications.ax", qos: .utility)
 
     private var continuation: AsyncStream<NotchNotification>.Continuation?
     private var localObserver: NSObjectProtocol?

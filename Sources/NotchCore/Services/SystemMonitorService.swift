@@ -6,7 +6,7 @@ import IOKit.ps
 /// Uses adaptive `DispatchSourceTimer` with generous kernel timer coalescing (leeway)
 /// and guarantees zero memory leaks via explicit `vm_deallocate` and `freeifaddrs`.
 public final class SystemMonitorService: SystemTelemetryProviding, @unchecked Sendable {
-    private let queue = DispatchQueue(label: "dev.fcojrdzs.notch.telemetry", qos: .utility)
+    private let queue = DispatchQueue(label: "dev.opennotch.telemetry", qos: .utility)
     private let totalMemoryBytes: UInt64
     private let pageSize: UInt64
 

@@ -8,7 +8,7 @@ public final class SpotifyService: MediaProviding, @unchecked Sendable {
     private static let spotifyBundleID = "com.spotify.client"
     private static let playbackNotificationName = Notification.Name("com.spotify.client.PlaybackStateChanged")
 
-    private let scriptQueue = DispatchQueue(label: "dev.fcojrdzs.notch.spotify.script", qos: .utility)
+    private let scriptQueue = DispatchQueue(label: "dev.opennotch.spotify.script", qos: .utility)
     private let stateLock = NSLock()
 
     private var continuation: AsyncStream<SpotifyTrackState>.Continuation?

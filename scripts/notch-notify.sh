@@ -15,7 +15,7 @@ swift -e '
 import Foundation
 let env = ProcessInfo.processInfo.environment
 DistributedNotificationCenter.default().postNotificationName(
-    Notification.Name("dev.fcojrdzs.notch.notify"),
+    Notification.Name("dev.opennotch.notify"),
     object: nil,
     userInfo: [
         "title": env["NOTCH_TITLE"] ?? "",
