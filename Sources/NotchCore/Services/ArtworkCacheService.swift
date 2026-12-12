@@ -138,7 +138,7 @@ public actor ArtworkCacheService {
                     return nil
                 }
 
-                guard let thumbnail = Self.downsampleThumbnail(data: data, maxPixelSize: 128) else {
+                guard let thumbnail = Self.downsampleThumbnail(data: data, maxPixelSize: 160) else {
                     return nil
                 }
                 let tint = Self.extractAmbientTint(from: thumbnail)
