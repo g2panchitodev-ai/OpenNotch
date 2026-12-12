@@ -11,15 +11,19 @@ struct ExpandedNotchView: View {
     let notchHeight: CGFloat
     let earInset: CGFloat
 
+    private var horizontalRail: CGFloat {
+        earInset + 18
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             topHardwareAlignedBar
                 .frame(height: notchHeight)
 
             contentBody
-                .padding(.horizontal, earInset + 18)
-                .padding(.top, 8)
-                .padding(.bottom, 14)
+                .padding(.horizontal, horizontalRail)
+                .padding(.top, 10)
+                .padding(.bottom, 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -27,20 +31,20 @@ struct ExpandedNotchView: View {
 
     private var topHardwareAlignedBar: some View {
         HStack(spacing: 0) {
-            // Left of physical camera notch: 3 crisp Alcove switcher icons
+            // Left of physical camera notch: 3 crisp Alcove switcher icons locked to left grid rail
             HStack(spacing: 4) {
                 ForEach(ExpandedTab.allCases, id: \.self) { tab in
                     tabButton(tab)
                 }
             }
-            .padding(.leading, earInset + 14)
+            .padding(.leading, horizontalRail)
             .frame(maxWidth: .infinity, alignment: .leading)
 
             // Exact MacBook Air M4 physical camera notch safe clearance (179pt)
             Color.clear
                 .frame(width: notchWidth)
 
-            // Right of physical camera notch: clean Apple micro-battery indicator (pin removed)
+            // Right of physical camera notch: Apple micro-battery indicator locked to right grid rail
             HStack(spacing: 0) {
                 if let battery = store.metrics.batteryPercent {
                     MinimalBatteryIndicator(
@@ -50,7 +54,7 @@ struct ExpandedNotchView: View {
                     )
                 }
             }
-            .padding(.trailing, earInset + 16)
+            .padding(.trailing, horizontalRail)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }

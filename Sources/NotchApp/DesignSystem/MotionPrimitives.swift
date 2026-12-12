@@ -319,3 +319,100 @@ struct ArtworkThumbnailView: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Sculptural, organic album cover hero used strictly inside the expanded Dynamic Island.
+/// Features a soft chromatic bloom derived from the artwork's own palette, directional specular rim,
+/// organic Apple Music play/pause breathing scale, and smooth track-switch crossfade.
+struct ExpandedArtworkHeroView: View {
+    let artwork: CachedArtwork?
+    let isPlaying: Bool
+    let accentColor: Color
+    var size: CGFloat = 65
+    var cornerRadius: CGFloat = 15
+    var onTap: (() -> Void)? = nil
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isHovered = false
+
+    private var organicScale: CGFloat {
+        if reduceMotion { return 1.0 }
+        let playScale: CGFloat = isPlaying ? 1.0 : 0.92
+        let hoverBoost: CGFloat = isHovered ? 1.03 : 1.0
+        return playScale * hoverBoost
+    }
+
+    var body: some View {
+        ZStack {
+            // Soft chromatic ambient glow hovering organically behind the artwork
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(accentColor.opacity(isPlaying ? 0.34 : 0.14))
+                .frame(width: size - 4, height: size - 4)
+                .blur(radius: isPlaying ? 13 : 7)
+                .offset(y: isPlaying ? 5 : 2)
+                .allowsHitTesting(false)
+
+            // Artwork surface with smooth crossfade on track change
+            Group {
+                if let cgImage = artwork?.image {
+                    Image(decorative: cgImage, scale: 2.0)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fill)
+                } else {
+                    ZStack {
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.12), Color.white.opacity(0.05)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                        Image(systemName: "music.note")
+                            .font(.system(size: size * 0.38, weight: .medium))
+                            .foregroundStyle(NotchTokens.textSecondary)
+                    }
+                }
+            }
+            .id(artwork?.url ?? "artwork-placeholder")
+            .transition(
+                reduceMotion
+                    ? .opacity
+                    : .opacity.combined(with: .scale(scale: 0.94))
+            )
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            // Directional specular glass rim (light catches top-left, softens into obsidian below)
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.28),
+                                accentColor.opacity(0.14),
+                                Color.white.opacity(0.05),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.75
+                    )
+            )
+            .shadow(color: Color.black.opacity(0.48), radius: 6, x: 0, y: 3)
+        }
+        .frame(width: size, height: size)
+        .scaleEffect(organicScale)
+        .animation(
+            reduceMotion ? NotchTokens.reducedMotion : .spring(duration: 0.32, bounce: 0.14),
+            value: isPlaying
+        )
+        .animation(.easeOut(duration: 0.16), value: isHovered)
+        .animation(NotchTokens.contentReveal, value: artwork?.url)
+        .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .onTapGesture {
+            onTap?()
+        }
+        .help("Abrir Spotify")
+        .accessibilityHidden(true)
+    }
+}

@@ -48,10 +48,10 @@ enum NotchTokens {
             }
 
         case .expanded(let tab):
-            let expandedWidth = max(396, hwWidth + 216)
+            let expandedWidth = max(416, hwWidth + 236)
             switch tab {
             case .nowPlaying:
-                return CGSize(width: expandedWidth, height: hasActiveMedia ? 176 : 132)
+                return CGSize(width: expandedWidth, height: hasActiveMedia ? 178 : 132)
             case .system:
                 return CGSize(width: expandedWidth, height: 172)
             case .notifications:

@@ -40,76 +40,95 @@ struct SpotifyCardView: View {
 
     private var activeNowPlaying: some View {
         VStack(spacing: 0) {
-            // Row 1: Artwork + Track Metadata + 5-Bar Dynamic Waveform
-            HStack(spacing: 12) {
-                ArtworkThumbnailView(artwork: artwork, size: 48, cornerRadius: 11.5)
+            Spacer(minLength: 0)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(track.title)
-                        .font(NotchTokens.trackTitleFont)
-                        .foregroundStyle(NotchTokens.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-
-                    Text(track.artist)
-                        .font(NotchTokens.trackArtistFont)
-                        .foregroundStyle(NotchTokens.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                DynamicWaveformView(
+            // Centered 2-column architectural grid:
+            // Left: sculptural 68×68pt album cover vertically centered with the entire player stack
+            // Right: metadata + waveform, aligned scrubber, and centered transport controls
+            HStack(alignment: .center, spacing: 16) {
+                ExpandedArtworkHeroView(
+                    artwork: artwork,
                     isPlaying: track.isPlaying,
-                    tint: accentColor,
-                    isPausedForSystem: isScreenAsleep,
-                    barCount: 5,
-                    height: 15
+                    accentColor: accentColor,
+                    size: 68,
+                    cornerRadius: 15.5,
+                    onTap: openSpotifyApp
                 )
+
+                VStack(alignment: .leading, spacing: 9) {
+                    // Metadata + 5-bar live waveform aligned cleanly on top rail
+                    HStack(alignment: .center, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(track.title)
+                                .font(.system(size: 13.5, weight: .semibold))
+                                .foregroundStyle(NotchTokens.textPrimary)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+
+                            Text(track.artist)
+                                .font(.system(size: 11.5, weight: .regular))
+                                .foregroundStyle(NotchTokens.textSecondary)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        DynamicWaveformView(
+                            isPlaying: track.isPlaying,
+                            tint: accentColor,
+                            isPausedForSystem: isScreenAsleep,
+                            barCount: 5,
+                            height: 15
+                        )
+                    }
+
+                    // Scrubber spanning exact right-column width
+                    progressScrubber
+
+                    // Mathematically centered transport controls beneath the scrubber
+                    HStack(spacing: 22) {
+                        Button(action: onPrevious) {
+                            Image(systemName: "backward.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(NotchTokens.textPrimary.opacity(0.86))
+                        }
+                        .buttonStyle(TactileIconButtonStyle(diameter: 28))
+                        .accessibilityLabel("Canción anterior")
+
+                        Button(action: onTogglePlayPause) {
+                            Image(systemName: track.isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(NotchTokens.textPrimary)
+                                .offset(x: track.isPlaying ? 0 : 1)
+                        }
+                        .buttonStyle(TactileIconButtonStyle(diameter: 32))
+                        .accessibilityLabel(track.isPlaying ? "Pausar" : "Reproducir")
+
+                        Button(action: onNext) {
+                            Image(systemName: "forward.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(NotchTokens.textPrimary.opacity(0.86))
+                        }
+                        .buttonStyle(TactileIconButtonStyle(diameter: 28))
+                        .accessibilityLabel("Siguiente canción")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                }
+                .frame(maxWidth: .infinity)
             }
 
             Spacer(minLength: 8)
 
-            // Row 2: Full-width sleek Apple scrubber
-            progressScrubber
-
-            Spacer(minLength: 6)
-
-            // Row 3: Mathematically centered pure floating transport controls
-            HStack(spacing: 24) {
-                Button(action: onPrevious) {
-                    Image(systemName: "backward.fill")
-                        .font(.system(size: 13.5, weight: .semibold))
-                        .foregroundStyle(NotchTokens.textPrimary.opacity(0.86))
-                }
-                .buttonStyle(TactileIconButtonStyle(diameter: 30))
-                .accessibilityLabel("Canción anterior")
-
-                Button(action: onTogglePlayPause) {
-                    Image(systemName: track.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(NotchTokens.textPrimary)
-                        .offset(x: track.isPlaying ? 0 : 1)
-                }
-                .buttonStyle(TactileIconButtonStyle(diameter: 34))
-                .accessibilityLabel(track.isPlaying ? "Pausar" : "Reproducir")
-
-                Button(action: onNext) {
-                    Image(systemName: "forward.fill")
-                        .font(.system(size: 13.5, weight: .semibold))
-                        .foregroundStyle(NotchTokens.textPrimary.opacity(0.86))
-                }
-                .buttonStyle(TactileIconButtonStyle(diameter: 30))
-                .accessibilityLabel("Siguiente canción")
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-
-            Spacer(minLength: 5)
-
-            // Row 4: Compact, whisper-subtle M4 micro-pill (tiny footprint, crisp & readable)
+            // Whisper-subtle M4 micro-pill mathematically centered across the full notch width
             minimalTelemetryWhisperBar
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
+    private func openSpotifyApp() {
+        if let spotifyURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.spotify.client") {
+            NSWorkspace.shared.openApplication(at: spotifyURL, configuration: .init())
+        }
     }
 
     private var cpuMicroIconColor: Color {
@@ -197,14 +216,14 @@ struct SpotifyCardView: View {
             let displayedProgress = scrubbingProgress ?? liveProgress
             let displayedSeconds = displayedProgress * track.duration
 
-            HStack(spacing: 8) {
+            HStack(spacing: 7) {
                 Text(SpotifyTrackState.formatTime(displayedSeconds))
-                    .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
+                    .font(.system(size: 9.5, weight: .medium, design: .rounded).monospacedDigit())
                     .foregroundStyle(NotchTokens.textTertiary)
-                    .frame(width: 30, alignment: .leading)
+                    .frame(width: 28, alignment: .leading)
 
                 GeometryReader { proxy in
-                    let barHeight: CGFloat = (isHoveringTrack || scrubbingProgress != nil) ? 5.0 : 3.0
+                    let barHeight: CGFloat = (isHoveringTrack || scrubbingProgress != nil) ? 4.5 : 3.0
                     ZStack(alignment: .leading) {
                         Capsule(style: .continuous)
                             .fill(Color.white.opacity(0.16))
@@ -242,9 +261,9 @@ struct SpotifyCardView: View {
                 .frame(height: 12)
 
                 Text("-" + SpotifyTrackState.formatTime(max(0, track.duration - displayedSeconds)))
-                    .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
+                    .font(.system(size: 9.5, weight: .medium, design: .rounded).monospacedDigit())
                     .foregroundStyle(NotchTokens.textTertiary)
-                    .frame(width: 34, alignment: .trailing)
+                    .frame(width: 32, alignment: .trailing)
             }
         }
     }

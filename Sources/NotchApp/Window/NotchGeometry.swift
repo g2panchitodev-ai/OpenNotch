@@ -10,8 +10,8 @@ public struct NotchGeometry: Sendable, Equatable {
     public let hasPhysicalNotch: Bool
     public let panelFrame: CGRect
 
-    public static let maxPanelWidth: CGFloat = 460
-    public static let maxPanelHeight: CGFloat = 220
+    public static let maxPanelWidth: CGFloat = 480
+    public static let maxPanelHeight: CGFloat = 244
 
     public init(screenFrame: CGRect, notchRect: CGRect, hasPhysicalNotch: Bool) {
         self.screenFrame = screenFrame
