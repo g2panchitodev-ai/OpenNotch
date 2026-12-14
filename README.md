@@ -63,8 +63,8 @@
 <br />
 
 <p align="center">
-  <a href="public/img2.png">
-    <img src="public/preview-expanded.png" width="88%" alt="OpenNotch expanded Dynamic Island with Spotify, battery, and telemetry" />
+  <a href="public/img3.png">
+    <img src="public/preview-expanded-v2.png" width="88%" alt="OpenNotch expanded Dynamic Island with Spotify, battery, and telemetry" />
   </a>
   <br />
   <sub><strong>Expanded</strong> — hover or press <code>⌥⌘N</code> for centered Spotify controls, micro-battery, Apple Silicon telemetry, and alerts.</sub>
