@@ -15,7 +15,7 @@ else
 fi
 
 APP_NAME="OpenNotch"
-APP_VERSION="${VERSION:-0.1.0}"
+APP_VERSION="${VERSION:-0.2.0}"
 EXECUTABLE_NAME="NotchApp"
 BUNDLE_ID="${NOTCH_BUNDLE_ID:-dev.opennotch.app}"
 SIGN_IDENTITY="${NOTCH_SIGN_IDENTITY:--}"
@@ -84,7 +84,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundleShortVersionString</key>
     <string>${APP_VERSION}</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>
